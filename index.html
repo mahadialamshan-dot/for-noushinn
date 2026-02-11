@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>For Noushin 💘</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+
+<body>
+  <main class="card" id="card">
+    <div class="hearts" aria-hidden="true">💗 💗 💗 💗 💗</div>
+
+    <h1>Noushin… will you be Bhondu’s Valentine? 💘</h1>
+    <p class="subtitle">Warning: Bhondu is already emotionally attached 🥺</p>
+
+    <!-- (Optional pic) If you don't want pic, keep this commented or delete -->
+    <!--
+    <div class="photoWrap">
+      <img class="photo" src="noushin.jpg" alt="Noushin" />
+    </div>
+    -->
+
+    <p class="joke">
+      If you press “No”… Bhondu will uninstall all social media apps, play sad songs,
+      and blame gravity for falling too hard for you 😭💘
+    </p>
+
+    <div class="buttons" id="btnArea">
+      <button id="yesBtn" class="yes">Yes 💗</button>
+      <button id="noBtn" class="no">No 😵‍💫</button>
+    </div>
+
+    <!-- ✅ IMPORTANT: msg only ONCE -->
+    <p id="msg" class="msg"></p>
+  </main>
+
+  <!-- celebration layer -->
+  <div id="celebrate" class="celebrate"></div>
+
+  <script>
+    const yesBtn = document.getElementById("yesBtn");
+    const noBtn = document.getElementById("noBtn");
+    const msg = document.getElementById("msg");
+    const celebrate = document.getElementById("celebrate");
+    const card = document.getElementById("card");
+
+    let noPressed = 0;
+
+    // Put the NO button somewhere random FAR (whole screen chase mode)
+    function moveNoFar() {
+      // fixed -> moves anywhere on the screen
+      noBtn.style.position = "fixed";
+
+      const pad = 12;
+      const maxX = window.innerWidth - noBtn.offsetWidth - pad;
+      const maxY = window.innerHeight - noBtn.offsetHeight - pad;
+
+      // pick random
+      let x = Math.floor(pad + Math.random() * (maxX - pad));
+      let y = Math.floor(pad + Math.random() * (maxY - pad));
+
+      // make it jump FAR from its current position
+      const rect = noBtn.getBoundingClientRect();
+      const dx = x - rect.left;
+      const dy = y - rect.top;
+      const dist = Math.sqrt(dx*dx + dy*dy);
+
+      // if too close, push again
+      if (dist < 220) {
+        x = Math.floor(pad + Math.random() * (maxX - pad));
+        y = Math.floor(pad + Math.random() * (maxY - pad));
+      }
+
+      noBtn.style.left = x + "px";
+      noBtn.style.top = y + "px";
+    }
+
+    function makeYesBigger() {
+      const scale = 1 + Math.min(noPressed * 0.35, 2.2);
+      yesBtn.style.transform = `scale(${scale})`;
+    }
+
+    function shakeCard() {
+      card.classList.remove("shake");
+      void card.offsetWidth; // reflow trick
+      card.classList.add("shake");
+    }
+
+    function popCelebration() {
+      celebrate.innerHTML = "";
+      // Balloons
+      for (let i = 0; i < 25; i++) {
+        const b = document.createElement("div");
+        b.className = "balloon";
+        b.textContent = ["🎈","🎉","💘","💖","🫶"][Math.floor(Math.random()*5)];
+        b.style.left = (Math.random() * 100) + "vw";
+        b.style.animationDuration = (3 + Math.random()*2) + "s";
+        celebrate.appendChild(b);
+      }
+      // Confetti
+      for (let i = 0; i < 80; i++) {
+        const c = document.createElement("div");
+        c.className = "confetti";
+        c.style.left = (Math.random() * 100) + "vw";
+        c.style.animationDuration = (2 + Math.random()*2) + "s";
+        celebrate.appendChild(c);
+      }
+
+      setTimeout(() => { celebrate.innerHTML = ""; }, 3500);
+    }
+
+    // NO = shake + yes bigger + chase mode
+    function onNo() {
+      noPressed++;
+      shakeCard();
+      makeYesBigger();
+      msg.textContent = "Nice try 😏 Bhondu is not accepting NO.";
+      msg.classList.add("show");
+
+      moveNoFar();
+    }
+
+    // Make it harder to click NO:
+    noBtn.addEventListener("mouseenter", onNo);
+    noBtn.addEventListener("click", onNo);
+    noBtn.addEventListener("touchstart", (e) => { e.preventDefault(); onNo(); }, { passive:false });
+
+    // YES
+    yesBtn.addEventListener("click", () => {
+      msg.textContent = "YAYYYY 🎁💘 Bhondu belongs to Noushin forever 💍💖";
+      msg.classList.add("show");
+
+      noBtn.style.display = "none";
+      yesBtn.textContent = "Forever 💍";
+      yesBtn.style.transform = "scale(1.6)";
+      popCelebration();
+    });
+  </script>
+</body>
+</html>
+
